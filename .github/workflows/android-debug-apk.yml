@@ -1,0 +1,56 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Check bundled notices
+        run: python3 scripts/sync_notices.py --check
+
+      - name: Analyze and test Flutter app
+        working-directory: movie_box_app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Build installable debug APK
+        working-directory: movie_box_app
+        run: |
+          flutter build apk --debug --no-pub
+          mkdir -p ../artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk ../artifacts/MovieBox-cinematic-debug.apk
+          cd ../artifacts
+          sha256sum MovieBox-cinematic-debug.apk > SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: movie-box-cinematic-debug-apk
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,5 +1,7 @@
 # Movie Box
 
+> **Modified edition:** Cinematic UI/UX Overhaul fork maintained by **shadowguarda** on branch `feat/cinematic-ui-overhaul`. **Based on Movie Box by [R3AP3R Editz](https://github.com/iotserver24)** ([upstream repository](https://github.com/iotserver24/movie-box)). No endorsement by the original creator is implied.
+
 An ad-free Flutter Android client with a self-hostable Python catalog and playback API, created by **[R3AP3R Editz](https://github.com/iotserver24)**.
 
 Browse and search titles, resume watching, save bookmarks, and download media for offline playback where you have permission to do so. The client talks to the scraper API; the API returns metadata and media links rather than proxying video.
