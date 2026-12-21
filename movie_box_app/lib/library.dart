@@ -114,6 +114,35 @@ class MovieLibrary extends ChangeNotifier {
     await prefs.setString('caption_language', label);
   }
 
+  /// Persisted recent search queries, newest first.
+  List<String> get recentSearches =>
+      List.unmodifiable(prefs.getStringList('recent_searches') ?? const []);
+
+  Future<void> recordSearch(String raw) async {
+    final query = raw.trim();
+    if (query.isEmpty) return;
+    final items = (prefs.getStringList('recent_searches') ?? const [])
+        .where((item) => item.toLowerCase() != query.toLowerCase())
+        .toList();
+    items.insert(0, query);
+    if (items.length > 10) items.removeRange(10, items.length);
+    await prefs.setStringList('recent_searches', items);
+    _notify();
+  }
+
+  Future<void> removeSearch(String query) async {
+    final items = (prefs.getStringList('recent_searches') ?? const [])
+        .where((item) => item != query)
+        .toList();
+    await prefs.setStringList('recent_searches', items);
+    _notify();
+  }
+
+  Future<void> clearRecentSearches() async {
+    await prefs.remove('recent_searches');
+    _notify();
+  }
+
   Future<void> configure(String address, String apiToken) async {
     server = address.replaceAll(RegExp(r'/$'), '');
     token = apiToken;
