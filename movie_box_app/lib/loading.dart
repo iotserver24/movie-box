@@ -67,14 +67,12 @@ class _MovieBoxLoaderState extends State<MovieBoxLoader>
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
     final mark = RepaintBoundary(
       child: SizedBox.square(
-        dimension: widget.compact ? 24 : 68,
+        dimension: widget.compact ? 22 : 66,
         child: CustomPaint(
-          painter: _MovieLoaderPainter(
-            motion,
-            Theme.of(context).colorScheme.primary,
-          ),
+          painter: _MovieLoaderPainter(motion, color),
         ),
       ),
     );
@@ -82,8 +80,9 @@ class _MovieBoxLoaderState extends State<MovieBoxLoader>
       widget.label,
       textAlign: widget.compact ? TextAlign.start : TextAlign.center,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurface,
+        letterSpacing: widget.compact ? 0 : 0.2,
       ),
     );
     return Semantics(
@@ -100,7 +99,7 @@ class _MovieBoxLoaderState extends State<MovieBoxLoader>
                 ],
               )
             : Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [mark, const SizedBox(height: 16), label],
@@ -125,41 +124,41 @@ class _MovieLoaderPainter extends CustomPainter {
     canvas.scale(unit);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
+      ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
     final orbit = Rect.fromCircle(center: Offset.zero, radius: 30);
-    canvas.drawOval(orbit, stroke..color = color.withValues(alpha: 0.14));
+    canvas.drawOval(orbit, stroke..color = color.withValues(alpha: 0.16));
     final angle = motion.value * math.pi * 2 - math.pi / 2;
-    canvas.drawArc(orbit, angle, math.pi * 0.62, false, stroke..color = color);
+    canvas.drawArc(orbit, angle, math.pi * 0.65, false, stroke..color = color);
     canvas.drawArc(
       orbit,
       angle + math.pi,
       math.pi * 0.28,
       false,
-      stroke..color = color.withValues(alpha: 0.5),
+      stroke..color = color.withValues(alpha: 0.45),
     );
 
     final frame = RRect.fromRectAndRadius(
       const Rect.fromLTWH(-19, -14, 38, 28),
-      const Radius.circular(5),
+      const Radius.circular(6),
     );
-    canvas.drawRRect(frame, Paint()..color = color.withValues(alpha: 0.12));
+    canvas.drawRRect(frame, Paint()..color = color.withValues(alpha: 0.13));
     canvas.drawRRect(frame, stroke..color = color);
     for (final y in [-10.0, 10.0]) {
       for (final x in [-12.0, -4.0, 4.0, 12.0]) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromCenter(center: Offset(x, y), width: 4, height: 2),
-            const Radius.circular(0.7),
+            const Radius.circular(0.8),
           ),
-          Paint()..color = color.withValues(alpha: 0.65),
+          Paint()..color = color.withValues(alpha: 0.62),
         );
       }
     }
     final play = Path()
-      ..moveTo(-3, -5)
-      ..lineTo(5, 0)
-      ..lineTo(-3, 5)
+      ..moveTo(-3.2, -5.2)
+      ..lineTo(5.2, 0)
+      ..lineTo(-3.2, 5.2)
       ..close();
     canvas.drawPath(play, Paint()..color = color);
     canvas.restore();
